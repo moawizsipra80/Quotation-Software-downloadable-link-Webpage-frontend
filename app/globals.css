@@ -1,26 +1,219 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fafafa;
+  --foreground: #09090b;
+  --primary: #18181b;
+  --primary-dark: #27272a;
+  --accent-yellow: #f4f4f5; /* changed to soft gray for minimalist design */
+  --accent-pink: #e0f2fe; /* soft sky blue */
+  --accent-mint: #dcfce7; /* soft green */
+  --accent-coral: #fee2e2; /* soft red */
+  --border: #e4e4e7; /* thin soft border */
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-accent-yellow: var(--accent-yellow);
+  --color-accent-pink: var(--accent-pink);
+  --color-accent-mint: var(--accent-mint);
+  --color-accent-coral: var(--accent-coral);
+  --color-brutal-border: var(--border);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-inter); /* fallback */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* ── Minimalist theme overrides for previous brutal- classes ── */
+
+.brutal-border {
+  border: 1px solid var(--border);
+}
+
+.brutal-shadow {
+  box-shadow: var(--shadow);
+}
+
+.brutal-shadow-sm {
+  box-shadow: var(--shadow-sm);
+}
+
+.brutal-shadow-lg {
+  box-shadow: var(--shadow-lg);
+}
+
+.brutal-card {
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  background: #ffffff;
+  border-radius: 12px;
+}
+
+.brutal-card-hover {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.brutal-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  border-color: #d4d4d8;
+}
+
+.brutal-card-hover:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-sm);
+}
+
+.brutal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.brutal-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+
+.brutal-btn:active {
+  transform: translateY(0);
+}
+
+.brutal-btn-primary {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.brutal-btn-primary:hover {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+}
+
+.brutal-btn-secondary {
+  background: #ffffff;
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
+.brutal-btn-secondary:hover {
+  background: #f4f4f5;
+}
+
+.brutal-btn-accent {
+  background: #e4e4e7;
+  color: var(--foreground);
+  border-color: #d4d4d8;
+}
+
+.brutal-btn-accent:hover {
+  background: #d4d4d8;
+}
+
+.brutal-input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 0.75rem 1rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  outline: none;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.brutal-input:focus {
+  border-color: #71717a;
+  box-shadow: 0 0 0 2px rgba(9, 9, 11, 0.05);
+}
+
+.brutal-label {
+  display: block;
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: #52525b;
+  margin-bottom: 0.35rem;
+}
+
+.brutal-badge {
+  display: inline-block;
+  border: 1px solid var(--border);
+  background: #f4f4f5;
+  border-radius: 9999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #52525b;
+}
+
+.brutal-section-label {
+  display: inline-block;
+  background: #f4f4f5;
+  border: 1px solid #e4e4e7;
+  border-radius: 9999px;
+  padding: 0.35rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #3f3f46;
+  letter-spacing: 0.05em;
+}
+
+.brutal-heading {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.brutal-grid-bg {
+  background-color: #fafafa;
+  background-image: 
+    radial-gradient(#e4e4e7 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.brutal-divider {
+  height: 1px;
+  background: var(--border);
+}
+
+.brutal-link {
+  font-weight: 500;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: color 0.15s ease;
+}
+
+.brutal-link:hover {
+  color: var(--primary-dark);
 }
