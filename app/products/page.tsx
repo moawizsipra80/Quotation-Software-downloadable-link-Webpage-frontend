@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import SectionHeading from "@/components/ui/SectionHeading";
 import FadeIn from "@/components/ui/FadeIn";
 import { products } from "@/lib/data/products";
@@ -21,9 +22,14 @@ export default function ProductsPage() {
               <div className="brutal-card brutal-shadow-lg grid gap-8 lg:grid-cols-2">
                 <Link
                   href={`/products/${product.slug}`}
-                  className={`brutal-border flex h-64 items-center justify-center font-bold uppercase tracking-wider lg:h-auto ${product.color}`}
+                  className="relative flex h-64 items-center justify-center bg-zinc-950 rounded-xl border border-zinc-200 lg:h-auto overflow-hidden min-h-[300px]"
                 >
-                  {product.name} — Product Image
+                  <Image
+                    src="/qit-logo.png"
+                    alt={`${product.name} Product Image`}
+                    fill
+                    className="object-contain p-8"
+                  />
                 </Link>
 
                 <div className="p-8">
