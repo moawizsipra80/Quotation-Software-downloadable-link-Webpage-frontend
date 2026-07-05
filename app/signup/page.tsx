@@ -1,6 +1,65 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "../../lib/supabase";
 
 export default function SignUpPage() {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: name,
+          },
+        },
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      setSuccessMsg("Registration successful! Check your email for a confirmation link or sign in.");
+      setName("");
+      setEmail("");
+      setPassword("");
+    } catch (err: any) {
+      setErrorMsg(err.message || "An unexpected error occurred");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleSignUp = async () => {
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/`,
+        },
+      });
+      if (error) throw error;
+    } catch (err: any) {
+      setErrorMsg(err.message || "Could not start Google Sign Up");
+    }
+  };
+
   return (
     <main className="min-h-screen text-foreground">
       <section className="mx-auto flex min-h-[80vh] max-w-7xl items-center justify-center px-6 py-24">
@@ -14,8 +73,21 @@ export default function SignUpPage() {
             future software downloads.
           </p>
 
+          {errorMsg && (
+            <div className="mt-4 p-3 bg-red-500/10 border border-red-500 text-red-500 rounded text-sm font-semibold">
+              {errorMsg}
+            </div>
+          )}
+
+          {successMsg && (
+            <div className="mt-4 p-3 bg-green-500/10 border border-green-500 text-green-500 rounded text-sm font-semibold">
+              {successMsg}
+            </div>
+          )}
+
           <button
             type="button"
+            onClick={handleGoogleSignUp}
             className="brutal-btn brutal-btn-secondary mt-8 w-full py-3 text-sm"
           >
             Continue with Google
@@ -27,7 +99,7 @@ export default function SignUpPage() {
             <div className="brutal-divider flex-1" />
           </div>
 
-          <form className="space-y-5">
+          <form onSubmit={handleSignUp} className="space-y-5">
             <div>
               <label htmlFor="name" className="brutal-label">
                 Full Name
@@ -37,6 +109,9 @@ export default function SignUpPage() {
                 id="name"
                 name="name"
                 type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
                 placeholder="Enter your full name"
                 className="brutal-input mt-2"
               />
@@ -51,6 +126,9 @@ export default function SignUpPage() {
                 id="email"
                 name="email"
                 type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
                 className="brutal-input mt-2"
               />
@@ -65,6 +143,9 @@ export default function SignUpPage() {
                 id="password"
                 name="password"
                 type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 placeholder="Create a password"
                 className="brutal-input mt-2"
               />
@@ -72,9 +153,10 @@ export default function SignUpPage() {
 
             <button
               type="submit"
-              className="brutal-btn brutal-btn-primary w-full py-3 text-sm"
+              disabled={loading}
+              className="brutal-btn brutal-btn-primary w-full py-3 text-sm disabled:opacity-50"
             >
-              Create Account
+              {loading ? "Creating Account..." : "Create Account"}
             </button>
           </form>
 

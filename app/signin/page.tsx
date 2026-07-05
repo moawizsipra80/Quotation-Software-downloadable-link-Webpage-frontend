@@ -1,6 +1,55 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "../../lib/supabase";
 
 export default function SignInPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const handleSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setErrorMsg(null);
+
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      router.push("/");
+      router.refresh();
+    } catch (err: any) {
+      setErrorMsg(err.message || "An unexpected error occurred");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/`,
+        },
+      });
+      if (error) throw error;
+    } catch (err: any) {
+      setErrorMsg(err.message || "Could not start Google Sign In");
+    }
+  };
+
   return (
     <main className="min-h-screen text-foreground">
       <section className="mx-auto flex min-h-[80vh] max-w-7xl items-center justify-center px-6 py-24">
@@ -13,8 +62,15 @@ export default function SignInPage() {
             Sign in to manage your account, subscriptions, and product access.
           </p>
 
+          {errorMsg && (
+            <div className="mt-4 p-3 bg-red-500/10 border border-red-500 text-red-500 rounded text-sm font-semibold">
+              {errorMsg}
+            </div>
+          )}
+
           <button
             type="button"
+            onClick={handleGoogleSignIn}
             className="brutal-btn brutal-btn-secondary mt-8 w-full py-3 text-sm"
           >
             Continue with Google
@@ -26,7 +82,7 @@ export default function SignInPage() {
             <div className="brutal-divider flex-1" />
           </div>
 
-          <form className="space-y-5">
+          <form onSubmit={handleSignIn} className="space-y-5">
             <div>
               <label htmlFor="email" className="brutal-label">
                 Email Address
@@ -36,6 +92,9 @@ export default function SignInPage() {
                 id="email"
                 name="email"
                 type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
                 className="brutal-input mt-2"
               />
@@ -50,6 +109,9 @@ export default function SignInPage() {
                 id="password"
                 name="password"
                 type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
                 className="brutal-input mt-2"
               />
@@ -57,9 +119,10 @@ export default function SignInPage() {
 
             <button
               type="submit"
-              className="brutal-btn brutal-btn-primary w-full py-3 text-sm"
+              disabled={loading}
+              className="brutal-btn brutal-btn-primary w-full py-3 text-sm disabled:opacity-50"
             >
-              Sign In
+              {loading ? "Signing In..." : "Sign In"}
             </button>
           </form>
 
