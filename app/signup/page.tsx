@@ -40,7 +40,8 @@ export default function SignUpPage() {
       setEmail("");
       setPassword("");
     } catch (err: any) {
-      setErrorMsg(err.message || "An unexpected error occurred");
+      console.error("Detailed sign-up error:", err);
+      setErrorMsg(err.message || JSON.stringify(err) || "An unexpected error occurred");
     } finally {
       setLoading(false);
     }

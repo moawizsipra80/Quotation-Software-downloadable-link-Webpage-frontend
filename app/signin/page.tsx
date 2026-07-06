@@ -30,7 +30,8 @@ export default function SignInPage() {
       router.push("/");
       router.refresh();
     } catch (err: any) {
-      setErrorMsg(err.message || "An unexpected error occurred");
+      console.error("Detailed sign-in error:", err);
+      setErrorMsg(err.message || JSON.stringify(err) || "An unexpected error occurred");
     } finally {
       setLoading(false);
     }
