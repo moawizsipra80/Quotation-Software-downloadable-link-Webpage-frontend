@@ -308,7 +308,7 @@ export default function AdminDashboard() {
 
                           {/* Days Remaining */}
                           <td className="p-4 font-bold">
-                            {user.is_purchased && user.payment_status === "active" && user.days_remaining !== null ? (
+                            {user.is_purchased && user.payment_status === "active" && user.days_remaining !== undefined && user.days_remaining !== null ? (
                               <span className={`text-sm ${user.days_remaining <= 5 ? "text-red-600 font-extrabold" : "text-green-600"}`}>
                                 {user.days_remaining} days
                               </span>
