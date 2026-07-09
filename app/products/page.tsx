@@ -41,7 +41,7 @@ export default function ProductsPage() {
                   <h3 className="brutal-badge bg-accent-mint mt-8">Features</h3>
                   <ul className="mt-4 grid gap-2 sm:grid-cols-2">
                     {product.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2 font-bold">
+                      <li key={f} className="flex items-start gap-2 font-bold text-zinc-900">
                         <span className="text-primary">✓</span> {f}
                       </li>
                     ))}

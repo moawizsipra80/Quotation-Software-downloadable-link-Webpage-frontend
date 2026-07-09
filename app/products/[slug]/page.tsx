@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import SectionHeading from "@/components/ui/SectionHeading";
 import FadeIn from "@/components/ui/FadeIn";
 import { products } from "@/lib/data/products";
+import DownloadButtons from "@/components/products/DownloadButtons";
 
 export function generateStaticParams() {
   return products.map((product) => ({ slug: product.slug }));
@@ -43,26 +44,8 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 {product.longDescription}
               </p>
 
-              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-                <a
-                  href="https://github.com/moawizsipra80/AI_Powered_Quotation_Software_Releases/releases/download/v6.4.3/QuotationGenerator_Setup_v5.2.exe"
-                  className="brutal-btn brutal-btn-primary px-6 py-3 text-center text-sm"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  ⬇ Windows (x64)
-                </a>
-                <a
-                  href="https://github.com/moawizsipra80/AI_Powered_Quotation_Software_Releases/releases/download/v6.4.3/QuotationGenerator-macOS.zip"
-                  className="brutal-btn brutal-btn-secondary px-6 py-3 text-center text-sm"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  ⬇ Mac{" "}
-                  <span className="brutal-badge ml-1 bg-accent-pink text-xs">
-                    Beta
-                  </span>
-                </a>
+              <div className="mt-8">
+                <DownloadButtons />
               </div>
             </div>
           </FadeIn>
@@ -148,7 +131,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               </div>
               <ul className="mt-8 space-y-3 text-left">
                 {product.pricing.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 font-bold">
+                  <li key={f} className="flex items-start gap-2 font-bold text-zinc-900">
                     <span className="text-primary">✓</span> {f}
                   </li>
                 ))}

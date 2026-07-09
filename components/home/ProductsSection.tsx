@@ -41,7 +41,7 @@ export default function ProductsSection() {
 
               <ul className="mt-6 space-y-2">
                 {featured.features.slice(0, 4).map((f) => (
-                  <li key={f} className="flex items-start gap-2 font-bold">
+                  <li key={f} className="flex items-start gap-2 font-bold text-zinc-900">
                     <span className="text-primary">✓</span> {f}
                   </li>
                 ))}

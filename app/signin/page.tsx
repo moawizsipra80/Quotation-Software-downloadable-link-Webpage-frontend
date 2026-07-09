@@ -12,6 +12,18 @@ export default function SignInPage() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  useState(() => {
+    if (typeof window !== "undefined") {
+      const hash = window.location.hash || "";
+      const search = window.location.search || "";
+      const params = new URLSearchParams(hash.replace("#", "?") || search);
+      const error = params.get("error_description") || params.get("error");
+      if (error) {
+        setErrorMsg(decodeURIComponent(error.replace(/\+/g, " ")));
+      }
+    }
+  });
+
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);

@@ -10,6 +10,15 @@ interface UserInfo {
   email: string;
   role: string;
   created_at: string;
+  full_name?: string;
+  download_date?: string;
+  download_os?: string;
+  is_purchased?: boolean;
+  payment_status?: string;
+  payment_date?: string;
+  subscription_start?: string;
+  subscription_expiry?: string;
+  days_remaining?: number;
 }
 
 interface PurchaseInfo {
@@ -25,7 +34,7 @@ interface PurchaseInfo {
 
 export default function AdminDashboard() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"users" | "purchases">("users");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "purchases">("dashboard");
   const [loading, setLoading] = useState(true);
   const [authLoading, setAuthLoading] = useState(true);
   
@@ -49,7 +58,6 @@ export default function AdminDashboard() {
           return;
         }
         
-        // Fetch users to verify if user is admin
         setAuthLoading(false);
         await fetchData();
       } catch (err: any) {
@@ -64,12 +72,13 @@ export default function AdminDashboard() {
     setLoading(true);
     setErrorMsg(null);
     try {
-      if (activeTab === "users") {
-        const data = await api.get("/admin/users");
-        setUsers(data);
-      } else {
-        const data = await api.get("/admin/purchases");
-        setPurchases(data);
+      // Always fetch users to verify admin status
+      const userData = await api.get("/admin/users");
+      setUsers(userData);
+
+      if (activeTab === "purchases") {
+        const purchaseData = await api.get("/admin/purchases");
+        setPurchases(purchaseData);
       }
     } catch (err: any) {
       setErrorMsg(err.message || "Access denied. Admin role required.");
@@ -86,10 +95,21 @@ export default function AdminDashboard() {
 
     try {
       await api.put(`/admin/users/${userId}/role`, { role: targetRole });
-      // Update local state
       setUsers(users.map(u => u.id === userId ? { ...u, role: targetRole } : u));
     } catch (err: any) {
       alert(err.message || "Failed to update role");
+    }
+  };
+
+  const handleDeleteUser = async (userId: string, email: string) => {
+    if (confirm(`CRITICAL WARNING: Are you sure you want to permanently delete the user account "${email}"? This will delete them from Supabase Auth and prevent them from logging in forever.`)) {
+      try {
+        await api.delete(`/admin/users/${userId}`);
+        alert("User account successfully deleted!");
+        setUsers(users.filter(u => u.id !== userId));
+      } catch (err: any) {
+        alert(err.message || "Failed to delete user");
+      }
     }
   };
 
@@ -112,7 +132,6 @@ export default function AdminDashboard() {
       
       const updated = await api.put(`/admin/subscriptions/${selectedSub.id}`, payload);
       
-      // Update local list state
       setPurchases(purchases.map(p => p.id === selectedSub.id ? { 
         ...p, 
         status: updated.status, 
@@ -120,6 +139,8 @@ export default function AdminDashboard() {
       } : p));
       
       setSelectedSub(null);
+      // Reload overview
+      fetchData();
     } catch (err: any) {
       alert(err.message || "Failed to update subscription");
     } finally {
@@ -138,11 +159,12 @@ export default function AdminDashboard() {
   return (
     <main className="min-h-screen text-foreground px-6 py-24 bg-background">
       <div className="mx-auto max-w-7xl">
+        {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-8 border-b border-border pb-6">
           <div>
             <span className="brutal-section-label mb-2">Management</span>
-            <h1 className="brutal-heading text-4xl">Admin Portal</h1>
-            <p className="text-muted-foreground mt-2">Manage customer roles, subscription licenses, and view purchase history.</p>
+            <h1 className="brutal-heading text-4xl">Admin Dashboard</h1>
+            <p className="text-muted-foreground mt-2">Track user subscriptions, downloads, and platform metrics.</p>
           </div>
           
           <div className="flex gap-4">
@@ -177,14 +199,14 @@ export default function AdminDashboard() {
             {/* Tabs */}
             <div className="flex gap-4 mb-6 border-b border-border pb-1">
               <button
-                onClick={() => setActiveTab("users")}
+                onClick={() => setActiveTab("dashboard")}
                 className={`pb-3 px-4 font-bold text-sm transition-all ${
-                  activeTab === "users"
+                  activeTab === "dashboard"
                     ? "border-b-2 border-primary text-primary"
                     : "text-muted-foreground hover:text-primary"
                 }`}
               >
-                Users & Roles
+                Dashboard Overview
               </button>
               <button
                 onClick={() => setActiveTab("purchases")}
@@ -194,7 +216,7 @@ export default function AdminDashboard() {
                     : "text-muted-foreground hover:text-primary"
                 }`}
               >
-                Purchases & Subscriptions
+                Subscription Management
               </button>
             </div>
 
@@ -202,42 +224,112 @@ export default function AdminDashboard() {
               <div className="p-12 text-center">
                 <p className="font-semibold text-lg animate-pulse">Loading directory details...</p>
               </div>
-            ) : activeTab === "users" ? (
+            ) : activeTab === "dashboard" ? (
+              /* Overview Table Section */
               <div className="brutal-card overflow-hidden">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
+                  <table className="w-full text-left border-collapse min-w-[1000px]">
                     <thead>
-                      <tr className="bg-muted/50 border-b border-border text-sm font-bold">
-                        <th className="p-4">User ID / UUID</th>
-                        <th className="p-4">Email Address</th>
-                        <th className="p-4">Role</th>
-                        <th className="p-4">Created Date</th>
+                      <tr className="bg-muted/50 border-b border-border text-xs font-bold uppercase tracking-wider text-zinc-500">
+                        <th className="p-4">Customer Details</th>
+                        <th className="p-4">Account Created</th>
+                        <th className="p-4">Paid Status</th>
+                        <th className="p-4">Download Info</th>
+                        <th className="p-4">Subscription Period</th>
+                        <th className="p-4">Days Remaining</th>
                         <th className="p-4 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border text-sm">
                       {users.map((user) => (
                         <tr key={user.id} className="hover:bg-muted/10">
-                          <td className="p-4 font-mono text-xs">{user.id}</td>
-                          <td className="p-4 font-medium">{user.email}</td>
+                          {/* Customer Details */}
                           <td className="p-4">
-                            <span className={`inline-block px-2.5 py-1 text-xs font-bold rounded-full border ${
-                              user.role === "admin" 
-                                ? "bg-green-500/10 border-green-500 text-green-600" 
-                                : "bg-zinc-500/10 border-zinc-300 text-zinc-600"
-                            }`}>
-                              {user.role}
-                            </span>
+                            <div className="font-bold text-zinc-900">{user.full_name || "Guest User"}</div>
+                            <div className="text-xs text-zinc-500">{user.email}</div>
                           </td>
-                          <td className="p-4 text-muted-foreground">
+                          
+                          {/* Account Created */}
+                          <td className="p-4 text-xs font-medium text-zinc-600">
                             {new Date(user.created_at).toLocaleDateString()}
                           </td>
-                          <td className="p-4 text-right">
+
+                          {/* Paid Status */}
+                          <td className="p-4">
+                            {user.is_purchased ? (
+                              <div className="space-y-1">
+                                <span className={`inline-block px-2.5 py-0.5 text-xs font-bold rounded-full border ${
+                                  user.payment_status === "active"
+                                    ? "bg-green-500/10 border-green-500 text-green-600"
+                                    : "bg-red-500/10 border-red-400 text-red-600"
+                                }`}>
+                                  {user.payment_status === "active" ? "Subscribed" : "Expired"}
+                                </span>
+                                {user.payment_date && (
+                                  <div className="text-[10px] text-zinc-500 font-mono">
+                                    Paid: {new Date(user.payment_date).toLocaleDateString()}
+                                  </div>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="inline-block px-2.5 py-0.5 text-xs font-bold rounded-full border bg-zinc-100 border-zinc-300 text-zinc-600">
+                                Unpaid
+                              </span>
+                            )}
+                          </td>
+
+                          {/* Download Info */}
+                          <td className="p-4">
+                            {user.download_date ? (
+                              <div>
+                                <span className="inline-block px-2 py-0.5 text-xs font-semibold rounded bg-sky-100 text-sky-800 border border-sky-200">
+                                  {user.download_os}
+                                </span>
+                                <div className="text-[10px] text-zinc-500 mt-1 font-mono">
+                                  {new Date(user.download_date).toLocaleDateString()}
+                                </div>
+                              </div>
+                            ) : (
+                              <span className="text-xs text-zinc-400 font-medium italic">No download yet</span>
+                            )}
+                          </td>
+
+                          {/* Subscription Period */}
+                          <td className="p-4 text-xs font-mono text-zinc-600">
+                            {user.subscription_start ? (
+                              <div>
+                                <div>Start: {new Date(user.subscription_start).toLocaleDateString()}</div>
+                                <div className="text-zinc-400">End: {user.subscription_expiry ? new Date(user.subscription_expiry).toLocaleDateString() : "Never"}</div>
+                              </div>
+                            ) : (
+                              <span className="text-zinc-400 font-medium italic">N/A</span>
+                            )}
+                          </td>
+
+                          {/* Days Remaining */}
+                          <td className="p-4 font-bold">
+                            {user.is_purchased && user.payment_status === "active" && user.days_remaining !== null ? (
+                              <span className={`text-sm ${user.days_remaining <= 5 ? "text-red-600 font-extrabold" : "text-green-600"}`}>
+                                {user.days_remaining} days
+                              </span>
+                            ) : (
+                              <span className="text-xs text-zinc-400 italic">Expired / Unpaid</span>
+                            )}
+                          </td>
+
+                          {/* Action Buttons */}
+                          <td className="p-4 text-right flex justify-end gap-2">
                             <button
                               onClick={() => handleRoleChange(user.id, user.role)}
                               className="brutal-btn brutal-btn-secondary px-3 py-1.5 text-xs"
                             >
-                              Toggle Role
+                              Toggle {user.role === "admin" ? "User" : "Admin"}
+                            </button>
+                            <button
+                              onClick={() => handleDeleteUser(user.id, user.email)}
+                              className="brutal-btn brutal-btn-accent hover:bg-red-500/10 hover:text-red-500 hover:border-red-500 px-3 py-1.5 text-xs font-bold"
+                            >
+                              Delete
                             </button>
                           </td>
                         </tr>
@@ -247,6 +339,7 @@ export default function AdminDashboard() {
                 </div>
               </div>
             ) : (
+              /* Subscription Management Tab */
               <div className="brutal-card overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
